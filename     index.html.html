@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#222222">
+<title>マイ家計簿</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#263746;--muted:#718391;--line:#d6e0e7;--accent:#607f95}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e9f0f4 0%,#f5f7f9 230px,var(--bg) 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+main{max-width:720px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0}
+small,.muted{color:var(--muted)}.month{padding:9px;border:1px solid var(--line);border-radius:9px;background:white;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}.stat,.box{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 2px 10px rgba(72,103,125,.05)}.summary-grid{margin:4px 0 16px}.summary-card{min-height:94px;display:flex;flex-direction:column;justify-content:space-between;border-top:3px solid #9bb3c3}.summary-card:nth-child(2){border-top-color:#8ca9ba}.summary-card:nth-child(3){border-top-color:#b1c3ce}.summary-card:nth-child(4){border-top-color:#829eaf}.summary-card:nth-child(5){border-top-color:#a4b8c6}.summary-card:nth-child(6){border-top-color:#607f95}.summary-card span{font-size:12px;line-height:1.4}.summary-card strong{font-size:clamp(17px,4.8vw,22px);line-height:1.25;white-space:nowrap;letter-spacing:-.03em}.summary-heading{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:0 0 8px 2px}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;overflow-wrap:anywhere}
+nav{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px}button{font:inherit;cursor:pointer;border:1px solid #cbd9e2;background:#f9fbfc;color:#40596b;border-radius:9px;padding:10px 12px;min-height:42px}
+nav button{white-space:nowrap}button.active,.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.page{display:none}.page.show{display:block}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.stack{display:grid;gap:10px}
+.bag{background:linear-gradient(135deg,#fff 0%,#f2f6f9 100%);border:1px solid #d3dfe7;border-left:5px solid #8daabd;border-radius:12px;padding:13px;margin:9px 0}.bagtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.amount{font-weight:700}.bar{height:7px;background:#e4ebf0;border-radius:9px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:#7898ad}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd9e2;border-radius:9px;background:white;color:#263746;font-size:16px;min-height:44px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.actions button{flex:1}.entry{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:15px}.empty{color:var(--muted);font-size:14px;padding:12px 0}
+@media(max-width:380px){.stat strong{font-size:19px}.summary-card{min-height:86px;padding:11px}.summary-card strong{font-size:17px}.formgrid{grid-template-columns:1fr}}
+</style>
+<style id="muted-color-refresh">
+:root {
+  --income-border: #91b2c5;
+  --income-bg: #eff6f9;
+  --income-text: #587c91;
+  --expense-border: #d9c17f;
+  --expense-bg: #fbf7e9;
+  --expense-text: #987f42;
+  --saving-border: #c9959d;
+  --saving-bg: #faf0f1;
+  --saving-text: #a66f78;
+}
+body, button, input, select, textarea {
+  font-family: "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+               Meiryo, sans-serif !important;
+  font-weight: 300;
+  letter-spacing: .02em;
+}
+h1, h2, h3 { font-weight: 400; }
+button { font-weight: 300; }
+.summary-card:nth-child(1),
+.summary-card:nth-child(2),
+.summary-card:nth-child(3) {
+  background: var(--income-bg) !important;
+  border-color: var(--income-border) !important;
+  color: var(--income-text) !important;
+}
+.summary-card:nth-child(4) {
+  background: var(--expense-bg) !important;
+  border-color: var(--expense-border) !important;
+  color: var(--expense-text) !important;
+}
+.summary-card:nth-child(5),
+.summary-card:nth-child(6) {
+  background: var(--saving-bg) !important;
+  border-color: var(--saving-border) !important;
+  color: var(--saving-text) !important;
+}
+</style>
+
+
+<style id="summary-label-size-update">
+/* かつき・なぎさ・その他など、集計カードの項目名を見やすく */
+.summary-card span {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+  font-weight: 500 !important;
+  letter-spacing: .03em !important;
+}
+@media (max-width: 380px) {
+  .summary-card span {
+    font-size: 15px !important;
+  }
+}
+</style>
+
+
+<style id="title-alignment-fix">
+.top { align-items: center !important; }
+.top > div { flex: 0 0 auto; min-width: max-content; }
+.top h1 {
+  display: block;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+.top .month { flex: 0 0 auto; min-width: 0; }
+@media (max-width: 380px) {
+  .top { gap: 7px; }
+  .top h1 { font-size: 21px !important; }
+}
+</style>
+
+
+<style id="header-month-fit-fix">
+.top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.top > div:first-child { flex: 1 1 auto !important; min-width: 0 !important; }
+.top h1 {
+  font-size: clamp(18px, 5.2vw, 24px) !important;
+  white-space: nowrap !important;
+  letter-spacing: -.04em !important;
+}
+.top .month {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  font-size: clamp(12px, 3.5vw, 15px) !important;
+  letter-spacing: -.04em !important;
+}
+</style>
+
+</head>
+<body><main>
+<header class="top"><div><small>MY HOUSEHOLD ACCOUNT</small><h1>マイ家計簿</h1></div><input class="month" id="month" type="month" aria-label="管理する月"></header>
+<p class="summary-heading">今月のお金の状況</p>
+<div class="grid summary-grid">
+<div class="stat summary-card"><span>かつき</span><strong id="incomePapa">¥0</strong></div>
+<div class="stat summary-card"><span>なぎさ</span><strong id="incomeMe">¥0</strong></div>
+<div class="stat summary-card"><span>その他</span><strong id="incomeOther">¥0</strong></div>
+<div class="stat summary-card"><span>支出</span><strong id="totalSpent">¥0</strong></div>
+<div class="stat summary-card"><span>今月の貯金</span><strong id="monthSavingTop">¥0</strong></div>
+<div class="stat summary-card"><span>貯金残高</span><strong id="totalSaving">¥0</strong></div>
+</div>
+<nav>
+<button class="active" data-tab="bags">袋分け</button><button data-tab="expense">支出入力</button><button data-tab="income">収入・予算</button><button data-tab="saving">貯金</button><button data-tab="history">履歴</button>
+</nav>
+<section class="page show" id="bags">
+<div class="row"><h2>今月の袋分け</h2><button id="addBag">＋ 袋を追加</button></div>
+<div id="bagList"></div>
+<div class="box"><div class="muted">未振り分け（収入 − 予算合計）</div><strong id="unallocated">¥0</strong></div>
+</section>
+<section class="page" id="expense">
+<div class="box"><h2>支出を記録</h2>
+<label>日付</label><input id="expenseDate" type="date">
+<label>袋の種類</label><select id="expenseBag"></select>
+<label>金額（円）</label><input id="expenseAmount" type="number" min="1" inputmode="numeric" placeholder="例：2500">
+<label>メモ（任意）</label><input id="expenseMemo" placeholder="例：スーパーで買い物">
+<button class="primary" id="saveExpense" style="width:100%;margin-top:13px">支出を登録</button><p id="expenseMessage" class="muted" aria-live="polite"></p></div>
+</section>
+<section class="page" id="income">
+<div class="box"><h2>収入を登録</h2>
+<label>誰の収入？</label><select id="incomeCategory"><option value="papa">かつき</option><option value="me">なぎさ</option><option value="other">その他</option></select>
+<label>収入の内容</label><input id="incomeName" placeholder="給料・ボーナス・子ども手当など">
+<label>金額（円）</label><input id="incomeAmount" type="number" min="1" inputmode="numeric" placeholder="金額">
+<button class="primary" id="saveIncome" style="width:100%;margin-top:13px">収入を追加</button>
+<div id="incomeList" style="margin-top:12px"></div></div>
+<div class="box" style="margin-top:10px"><h2>袋の予算</h2><p class="muted">袋分け画面の「予算変更」から、この月の予算を設定できます。</p></div>
+</section>
+<section class="page" id="saving">
+<div class="row"><h2>貯金の袋分け</h2><button id="addSavingBag">＋ 貯金袋を追加</button></div>
+<div class="grid" style="margin-top:10px"><div class="stat"><span>貯金総額</span><strong id="savingBalance">¥0</strong></div><div class="stat"><span>今月の貯金額</span><strong id="monthSaving">¥0</strong></div></div>
+<div id="savingBagList"></div>
+<div class="box" style="margin-top:12px"><h3>貯金の入出金履歴</h3><div id="savingHistory"></div></div>
+</section>
+<section class="page" id="history"><div class="box"><h2>今月の支出履歴</h2><div id="expenseHistory"></div></div></section>
+<p class="note">データはこのブラウザの端末内に保存されます。Safariの履歴・Webサイトデータを消去したり、別のブラウザや端末で開いた場合は引き継がれません。定期的にバックアップ機能を使ってください。</p>
+<div class="actions"><button id="backup">データを書き出す（バックアップ）</button><button id="restore">バックアップを読み込む</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const today=new Date(), ym=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+$('month').value=ym;$('expenseDate').value=today.toISOString().slice(0,10);
+const KEY='my_household_budget_v1';
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||null}catch(e){data=null}
+if(!data)data={bags:[{id:'food',name:'食費'},{id:'daily',name:'日用品'},{id:'eatout',name:'外食'},{id:'utility',name:'光熱費'},{id:'school',name:'教育費'}],budgets:{},incomes:[],expenses:[],savings:[]};
+if(!data.savingBags){data.savingBags=[{id:'saving-default',name:'これまでの貯金'}];data.savings=(data.savings||[]).map(x=>({...x,bagId:'saving-default'}));}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const month=()=>$('month').value;
+const monthExpenses=()=>data.expenses.filter(x=>x.date.slice(0,7)===month());
+const monthIncomes=()=>data.incomes.filter(x=>x.month===month());
+const incomeCategory=x=>x.category||(/パパ|夫|主人/.test(x.name)?'papa':(/私|自分/.test(x.name)?'me':'other'));
+const budget=(id)=>Number((data.budgets[month()]||{})[id]||0);
+const spent=(id)=>monthExpenses().filter(x=>x.bagId===id).reduce((s,x)=>s+x.amount,0);
+const savingBalance=()=>data.savings.reduce((s,x)=>s+x.amount,0);
+const savingBagBalance=id=>data.savings.filter(x=>x.bagId===id).reduce((s,x)=>s+x.amount,0);
+const monthSavings=()=>data.savings.filter(x=>x.date.slice(0,7)===month()).reduce((s,x)=>s+x.amount,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ const inc=monthIncomes().reduce((s,x)=>s+x.amount,0),out=monthExpenses().reduce((s,x)=>s+x.amount,0);
+ const rem=data.bags.reduce((s,b)=>s+budget(b.id)-spent(b.id),0),bud=data.bags.reduce((s,b)=>s+budget(b.id),0),savedThisMonth=monthSavings();
+ $('incomePapa').textContent=yen(monthIncomes().filter(x=>incomeCategory(x)==='papa').reduce((s,x)=>s+x.amount,0));$('incomeMe').textContent=yen(monthIncomes().filter(x=>incomeCategory(x)==='me').reduce((s,x)=>s+x.amount,0));$('incomeOther').textContent=yen(monthIncomes().filter(x=>incomeCategory(x)==='other').reduce((s,x)=>s+x.amount,0));$('totalSpent').textContent=yen(out);$('monthSavingTop').textContent=yen(savedThisMonth);$('totalSaving').textContent=yen(savingBalance());$('savingBalance').textContent=yen(savingBalance());$('monthSaving').textContent=yen(savedThisMonth);$('unallocated').textContent=yen(inc-bud-savedThisMonth);
+ $('bagList').innerHTML=data.bags.map(b=>{let p=budget(b.id),u=spent(b.id),r=p-u,percent=p?Math.min(100,Math.max(0,u/p*100)):0;return `<article class="bag"><div class="bagtop"><b>${esc(b.name)}</b><b>${yen(r)}</b></div><div class="muted" style="font-size:13px">予算 ${yen(p)}　・　使用 ${yen(u)}</div><div class="bar"><i style="width:${percent}%"></i></div><div class="actions"><button data-edit="${b.id}">予算変更</button><button data-left="${b.id}">残金を貯金へ</button><button data-del="${b.id}">削除</button></div></article>`}).join('')||'<p class="empty">袋を追加してください。</p>';
+ $('expenseBag').innerHTML=data.bags.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+ $('incomeList').innerHTML=monthIncomes().map(x=>`<div class="entry"><span>${esc(x.name)}</span><b>${yen(x.amount)}</b></div>`).join('')||'<p class="empty">この月の収入はありません。</p>';
+ $('expenseHistory').innerHTML=monthExpenses().slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="entry"><span>${esc(x.date)}・${esc(x.bagName)}<br><small>${esc(x.memo||'')}</small></span><b>-${yen(x.amount)}</b></div>`).join('')||'<p class="empty">この月の支出はありません。</p>';
+ $('savingBagList').innerHTML=data.savingBags.map(b=>`<article class="bag"><div class="bagtop"><b>${esc(b.name)}</b><b>${yen(savingBagBalance(b.id))}</b></div><div class="muted" style="font-size:13px">今月の入金：${yen(data.savings.filter(x=>x.bagId===b.id&&x.date.slice(0,7)===month()&&x.amount>0).reduce((a,x)=>a+x.amount,0))}</div><div class="actions"><button data-savedeposit="${b.id}">給料から振り分け</button><button data-savewithdraw="${b.id}">取り崩す</button><button data-saveren="${b.id}">名前変更</button><button data-savdel="${b.id}">削除</button></div></article>`).join('')||'<p class="empty">貯金袋を追加してください。</p>';
+ $('savingHistory').innerHTML=data.savings.slice().reverse().map(x=>{let b=data.savingBags.find(b=>b.id===x.bagId);return `<div class="entry"><span>${esc(x.date)}・${esc(b?b.name:'貯金')}<br><small>${esc(x.memo||'')}</small></span><b>${x.amount>=0?'+':'−'}${yen(Math.abs(x.amount))}</b></div>`}).join('')||'<p class="empty">貯金履歴はありません。</p>';
+}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id===btn.dataset.tab));}));
+$('month').addEventListener('change',render);
+$('addBag').onclick=()=>{let name=prompt('追加する袋の名前');if(!name||!name.trim())return;let id='b'+Date.now();data.bags.push({id,name:name.trim()});let v=prompt('今月の予算（円）','0');if(v!==null&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0){data.budgets[month()]??={};data.budgets[month()][id]=Number(v)}save();render();};
+$('bagList').onclick=e=>{let btn=e.target.closest('button');if(!btn)return;let id=btn.dataset.edit||btn.dataset.del||btn.dataset.left,b=data.bags.find(x=>x.id===id);if(!b)return;
+ if(btn.dataset.edit){let v=prompt(b.name+'の予算（円）',String(budget(id)));if(v!==null&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0){data.budgets[month()]??={};data.budgets[month()][id]=Number(v);save();render();}}
+ if(btn.dataset.del){if(confirm(b.name+'を削除しますか？過去の支出履歴は残ります。')){data.bags=data.bags.filter(x=>x.id!==id);save();render();}}
+ if(btn.dataset.left){let left=budget(id)-spent(id);if(left<=0)return alert('貯金に回せる残額がありません。');if(confirm(b.name+'の残金 '+yen(left)+' を貯金に移しますか？')){data.savings.push({date:new Date().toISOString().slice(0,10),memo:b.name+'の残金',amount:left});data.budgets[month()][id]=spent(id);save();render();}}
+};
+$('saveExpense').onclick=()=>{let id=$('expenseBag').value,b=data.bags.find(x=>x.id===id),amount=Number($('expenseAmount').value),date=$('expenseDate').value;if(!b||!date||!Number.isFinite(amount)||amount<=0)return alert('日付・袋・金額を確認してください。');data.expenses.push({date,bagId:id,bagName:b.name,amount,memo:$('expenseMemo').value.trim()});save();$('expenseAmount').value='';$('expenseMemo').value='';$('expenseMessage').textContent='支出を登録しました。';render();};
+$('saveIncome').onclick=()=>{let name=$('incomeName').value.trim(),category=$('incomeCategory').value,amount=Number($('incomeAmount').value);if(!name||!Number.isFinite(amount)||amount<=0)return alert('収入の内容と金額を入力してください。');data.incomes.push({month:month(),name,category,amount});save();$('incomeName').value='';$('incomeAmount').value='';render();};
+function savingAction(id,delta){let b=data.savingBags.find(x=>x.id===id);if(!b)return;let label=delta>0?'給料から振り分ける金額':'取り崩す金額';let raw=prompt(b.name+'：'+label+'（円）','');if(raw===null)return;let amount=Number(raw);if(!Number.isFinite(amount)||amount<=0)return alert('1円以上の金額を入力してください。');if(delta<0&&amount>savingBagBalance(id))return alert('この貯金袋の残高を超えています。');let memo=delta>0?'給料からの振り分け':'取り崩し';data.savings.push({date:new Date().toISOString().slice(0,10),memo,amount:amount*delta,bagId:id});save();render();}
+$('addSavingBag').onclick=()=>{let name=prompt('貯金袋の名前');if(!name||!name.trim())return;data.savingBags.push({id:'s'+Date.now(),name:name.trim()});save();render();};
+$('savingBagList').onclick=e=>{let b=e.target.closest('button');if(!b)return;let id=b.dataset.savedeposit||b.dataset.savewithdraw||b.dataset.saveren||b.dataset.savdel,bag=data.savingBags.find(x=>x.id===id);if(!bag)return;if(b.dataset.savedeposit)savingAction(id,1);if(b.dataset.savewithdraw)savingAction(id,-1);if(b.dataset.saveren){let n=prompt('貯金袋の名前',bag.name);if(n&&n.trim()){bag.name=n.trim();save();render();}}if(b.dataset.savdel){if(data.savings.some(x=>x.bagId===id))return alert('入出金履歴がある貯金袋は削除できません。名前を変更して使ってね。');if(confirm(bag.name+'を削除しますか？')){data.savingBags=data.savingBags.filter(x=>x.id!==id);save();render();}}};
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='家計簿バックアップ.json';a.click();URL.revokeObjectURL(url);};
+$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.bags||!d.expenses||!d.incomes||!d.savings)throw Error();if(confirm('現在の家計簿データをバックアップ内容で置き換えますか？')){data=d;save();render();alert('復元しました。')}}catch(err){alert('バックアップファイルを読み込めませんでした。')}e.target.value='';};
+render();
+})();
+</script></body></html>
