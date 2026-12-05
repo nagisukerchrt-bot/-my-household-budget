@@ -47,16 +47,18 @@ h1,h2,h3{font-weight:400}button{font-weight:300}
 </style>
 <style>
 .bag .actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 .bag .actions button {
-  width: 100%;
+  flex: 1 1 0;
   min-width: 0;
+  width: auto;
+  font-size: 10px;
   white-space: nowrap;
-  padding: 10px 6px;
-  line-height: 1.4;
+  padding: 8px 1px;
+  line-height: 1.2;
 }
 </style>
 </head>
