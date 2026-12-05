@@ -45,6 +45,20 @@ h1,h2,h3{font-weight:400}button{font-weight:300}
 .top h1{font-size:clamp(18px,5.2vw,24px)!important;white-space:nowrap!important;letter-spacing:-.04em!important}
 .top .month{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;font-size:clamp(12px,3.5vw,15px)!important;letter-spacing:-.04em!important}
 </style>
+<style>
+.bag .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bag .actions button {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  padding: 10px 6px;
+  line-height: 1.4;
+}
+</style>
 </head>
 <body><main>
 <header class="top"><div><small>MY HOUSEHOLD ACCOUNT</small><h1>マイ家計簿</h1></div><input class="month" id="month" type="month" aria-label="管理する月"></header>
